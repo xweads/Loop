@@ -13,7 +13,8 @@ struct Blist {
 template <class T>
 Blist<T>* create(const T& d)
 {
-    Blist<T>* h = new Blist<T>{d, nullptr, nullptr};
+    // Выделение памяти и вызов конструктора
+    Blist<T>* h = new Blist<T>{d, nullptr, nullptr}; 
     h->next = h;
     h->prev = h;
     return h;
@@ -25,7 +26,10 @@ Blist<T>* add(Blist<T>* h, const T& d)
     if (!h) {
         return create(d);
     }
+    // Выделение памяти и вызов конструктора
     Blist<T>* newh = new Blist<T>{d, h, h->prev};
+    
+    // Оператор копирующего присваивания (обновляем связь следующего узла с новым)
     h->prev->next = newh;
     h->prev = newh;
     return newh;
@@ -43,58 +47,21 @@ Blist<T>* cut(Blist<T>* h) noexcept
 {
     if (!h) return nullptr;
     if (h->next == h) {
+        // Вызов деструктора
         delete h;
         return nullptr;
     }
     Blist<T>* subh = h->next;
+    
+    // Оператор копирующего присваивания (обновляем связь следующего узла с новым)
     h->prev->next = subh;
     subh->prev = h->prev;
+    
+    // Вызов деструктора
     delete h;
     return subh;
 }
 
-template <class T>
-Blist<T>* erase(Blist<T>* n) noexcept
-{
-    if (!n) return nullptr;
-    if (n->next == n) {
-        return nullptr;
-    }
-    return cut(n->next);
-}
-
-template <class T>
-Blist<T>* clear(Blist<T>* b, Blist<T>* e) noexcept
-{
-    if (!b) return nullptr;
-    if (b == e) {
-        if (b->next == b) {
-            delete b;
-            return nullptr;
-        }
-        Blist<T>* last = b->prev;
-        last->next = nullptr;
-        Blist<T>* cur = b;
-        while (cur) {
-            Blist<T>* tmp = cur->next;
-            delete cur;
-            cur = tmp;
-        }
-        return nullptr;
-    }
-
-    Blist<T>* bef = b->prev;
-    while (b != e) {
-        Blist<T>* tmp = b->next;
-        delete b;
-        b = tmp;
-    }
-    if (bef && b) {
-        bef->next = b;
-        b->prev = bef;
-    }
-    return b;
-}
 
 template <class T, class F>
 F traverse(F f, Blist<T>* b, Blist<T>* e)
@@ -104,7 +71,8 @@ F traverse(F f, Blist<T>* b, Blist<T>* e)
     if (b == e) {
         Blist<T>* start = b;
         for (; ; b = b->next) {
-            f(b->data);
+            // Использование функционального объекта
+            f(b->data); 
             if (b->next == start) break;
         }
         return f;
@@ -114,27 +82,6 @@ F traverse(F f, Blist<T>* b, Blist<T>* e)
         f(b->data);
     }
     return f;
-}
-
-template <class T>
-Blist<T>* convert(const T* arr, size_t size)
-{
-    if (!arr || size == 0) {
-        return nullptr;
-    }
-
-    Blist<T>* head = nullptr;
-    try {
-        head = create(arr[0]);
-        for (size_t i = 1; i < size; ++i) {
-            head = add(head, arr[i]);
-        }
-        return head;
-    }
-    catch (...) {
-        clear(head, head);
-        throw;
-    }
 }
 
 #endif
